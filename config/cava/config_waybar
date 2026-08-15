@@ -1,0 +1,18 @@
+[general]
+# Higher bars = smoother look
+bars = 18
+framerate = 60
+
+[output]
+# Use ncurses for the best compatibility with terminal overlays
+method = ncurses
+
+[smoothing]
+# Makes it move like liquid
+integral = 80
+monstercat = 1
+
+[color]
+# Match your Waybar theme (example: Cyan/Aqua)
+foreground = '#94e2d5'
+background = default

@@ -1,0 +1,405 @@
+/* =========================================================
+   HYDE-INSPIRED WAYBAR
+   Floating / Minimal / Glass / Sway + CAVA
+   ========================================================= */
+
+
+/* =========================================================
+   COLORS
+   ========================================================= */
+
+@define-color base transparent;
+@define-color surface rgba(25, 24, 32, 0.92);
+@define-color surface-hover rgba(38, 36, 48, 0.96);
+
+@define-color text #ffffff;
+@define-color muted #777380;
+
+@define-color purple #cba6f7;
+@define-color blue #ffffff;
+@define-color cyan #ffffff;
+@define-color green #ffffff;
+@define-color yellow #ffffff;
+@define-color red #ffffff;
+
+
+/* =========================================================
+   GLOBAL
+   ========================================================= */
+
+* {
+    border: none;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    font-weight: bold;
+    min-height: 0;
+}
+
+
+/* =========================================================
+   WAYBAR
+   ========================================================= */
+
+window#waybar {
+    background: transparent;
+    color: @text;
+}
+
+
+/* =========================================================
+   WORKSPACES
+   ========================================================= */
+
+#workspaces {
+    background: @base;
+
+    margin: 3px 4px 5px 3px;
+    padding: 3px 6px;
+
+    border-radius: 14px;
+}
+
+#workspaces button {
+    background: transparent;
+
+    color: @muted;
+
+    padding: 2px 9px;
+    margin: 0 2px;
+
+    border-radius: 10px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+#workspaces button:hover {
+    color: @purple;
+    background: rgba(203, 166, 247, 0.12);
+}
+
+#workspaces button.focused {
+    color: #111018;
+    background: @purple;
+    border-radius: 10px;
+}
+
+#workspaces button.empty {
+    color: #45414d;
+}
+
+#workspaces button.urgent {
+    color: #111018;
+    background: @red;
+}
+
+
+/* =========================================================
+   LEFT SIDE MODULES
+   ========================================================= */
+
+#custom-zram,
+#pulseaudio,
+#backlight {
+
+    background: @base;
+
+    margin: 3px 2px 5px 2px;
+    padding: 4px 12px;
+
+    border-radius: 11px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =========================================================
+   ZRAM
+   ========================================================= */
+
+#custom-zram {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   AUDIO
+   ========================================================= */
+
+#pulseaudio {
+    color: #ffffff;
+}
+
+#pulseaudio.muted {
+    color: @muted;
+}
+
+
+/* =========================================================
+   CAVA
+   ========================================================= */
+
+#custom-cava {
+
+    background: @base;
+
+    color: @purple;
+
+    margin: 3px 2px 5px 2px;
+    padding: 3px 12px;
+
+    border-radius: 11px;
+
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 15px;
+    font-weight: bold;
+
+    letter-spacing: 1px;
+
+    min-width: 180px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+#custom-cava:hover {
+    background: @surface-hover;
+    color: @cyan;
+}
+
+#custom-cava.cava-active {
+    opacity: 1;
+    min-width: 180px;
+}
+
+#custom-cava.cava-hidden {
+    opacity: 0;
+    min-width: 0;
+    padding: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+
+/* =========================================================
+   BRIGHTNESS
+   ========================================================= */
+
+#backlight {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   CENTER CLOCK
+   ========================================================= */
+
+#clock {
+
+    background: @base;
+
+    color: #ffffff;
+
+    margin: 3px 4px 5px 4px;
+    padding: 4px 18px;
+
+    border-radius: 13px;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   SYSTEM STATS
+   ========================================================= */
+
+#cpu,
+#custom-gpu,
+#memory,
+#temperature,
+#battery,
+#network {
+
+    background: @base;
+
+    margin: 3px 2px 5px 2px;
+    padding: 4px 11px;
+
+    border-radius: 11px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =========================================================
+   CPU
+   ========================================================= */
+
+#cpu {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   GPU
+   ========================================================= */
+
+#custom-gpu {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   RAM
+   ========================================================= */
+
+#memory {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   TEMPERATURE
+   ========================================================= */
+
+#temperature {
+    color: #ffffff;
+}
+
+#temperature.critical {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   BATTERY
+   ========================================================= */
+
+#battery {
+    color: #ffffff;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #ffffff;
+}
+
+#battery.warning:not(.charging) {
+    color: #ffffff;
+}
+
+#battery.critical:not(.charging) {
+
+    color: #ffffff;
+
+    animation-name: blink;
+    animation-duration: 0.6s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+
+/* =========================================================
+   NETWORK
+   ========================================================= */
+
+#network {
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   TRAY
+   ========================================================= */
+
+#tray {
+
+    background: @base;
+
+    margin: 3px 2px 5px 2px;
+    padding: 4px 8px;
+
+    border-radius: 11px;
+}
+
+
+/* =========================================================
+   POWER
+   ========================================================= */
+
+#custom-power {
+
+    background: @base;
+
+    color: #ffffff;
+
+    margin: 3px 3px 5px 2px;
+    padding: 4px 13px;
+
+    border-radius: 11px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+#custom-power:hover {
+    color: @purple;
+    background: @surface-hover;
+}
+
+
+/* =========================================================
+   HOVER EFFECTS
+   ========================================================= */
+
+#custom-zram:hover,
+#pulseaudio:hover,
+#custom-cava:hover,
+#backlight:hover,
+#cpu:hover,
+#custom-gpu:hover,
+#memory:hover,
+#temperature:hover,
+#battery:hover,
+#network:hover,
+#tray:hover {
+
+    background: @surface-hover;
+}
+
+
+/* =========================================================
+   TOOLTIPS
+   ========================================================= */
+
+tooltip {
+
+    background: rgba(12, 12, 17, 0.97);
+
+    border-radius: 10px;
+
+    padding: 7px 11px;
+}
+
+tooltip label {
+    color: @text;
+}
+
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+
+@keyframes blink {
+    to {
+        color: #ffffff;
+    }
+}

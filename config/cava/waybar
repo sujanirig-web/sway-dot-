@@ -1,0 +1,18 @@
+[general]
+bars = 16
+framerate = 30
+
+[input]
+method = pulse
+source = alsa_output.pci-0000_00_1b.0.analog-stereo.monitor
+
+[output]
+method = raw
+raw_target = /dev/stdout
+data_format = ascii
+ascii_max_range = 8
+
+[smoothing]
+monstercat = 1
+waves = 0
+noise_reduction = 0.77
