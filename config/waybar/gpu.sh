@@ -1,10 +1,28 @@
 #!/bin/sh
 
+# Read the GPU usage snapshot via sudo (cached to avoid hammering)
+CACHE="/tmp/waybar-gpu-cache"
+TTL=2
+
+if [ -f "$CACHE" ]; then
+    now=$(date +%s)
+    mtime=$(stat -c %Y "$CACHE" 2>/dev/null || echo 0)
+    if [ $((now - mtime)) -le $TTL ]; then
+        cat "$CACHE"
+        exit 0
+    fi
+fi
+
 # Read the GPU usage snapshot via sudo
-json=$(sudo intel_gpu_top -J -n 1 2>/dev/null)
+json=$(timeout 3 sudo intel_gpu_top -J -n 1 2>/dev/null)
 
 if [ -z "$json" ]; then
-    echo "0%"
+    if [ -f "$CACHE" ]; then
+        cat "$CACHE"
+        exit 0
+    fi
+    printf "0%%\n" > "$CACHE"
+    cat "$CACHE"
     exit 0
 fi
 
@@ -13,7 +31,14 @@ usage=$(echo "$json" | grep -A 4 '"engines":' | grep '"Render/3D"' -A 1 | grep '
 
 if [ -n "$usage" ]; then
     # Round it to a clean whole number
-    printf "%.0f%%\n" "$usage"
+    out=$(printf "%.0f%%\n" "$usage")
+    printf "%s\n" "$out" > "$CACHE"
+    printf "%s\n" "$out"
 else
-    echo "0%"
+    if [ -f "$CACHE" ]; then
+        cat "$CACHE"
+        exit 0
+    fi
+    printf "0%%\n" > "$CACHE"
+    cat "$CACHE"
 fi

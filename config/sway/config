@@ -8,17 +8,27 @@
 #
 # Logo key. Use Mod1 for Alt.
 set $mod Mod4
+
+# Dark theme
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP SWAYSOCK GTK_THEME GTK_APPLICATION_PREFER_DARK_THEME QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE
+exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP SWAYSOCK GTK_THEME GTK_APPLICATION_PREFER_DARK_THEME QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE
+exec_always sh -c 'export GTK_THEME=Adwaita:dark; export GTK_APPLICATION_PREFER_DARK_THEME=1; export QT_QPA_PLATFORMTHEME=gtk3'
 # Home row direction keys, like vim
 set $left h
 set $down j
 set $up k
 set $right l
 # Your preferred terminal emulator
-set $term konsole
+# foot is the default terminal (same as the old niri session).
+set $term foot
 # Your preferred application launcher
-# Centered Terminal-Style bemenu
-set $menu # Rectangular Black & White bemenu
-set $menu fuzzel 
+set $menu fuzzel
+
+# Clipboard — the last copy/selection always wins.
+# Helpers live in ~/.config/sway/clipboard.sh (persist + history + sync).
+# exec_always so they also (re)start on `swaymsg reload`.
+exec_always /home/sagiri/.config/sway/clipboard.sh
+
 ### Output configuration
 output * bg /home/sagiri/wallpapers/zanka.jpg fill
 # Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
@@ -43,6 +53,11 @@ output * bg /home/sagiri/wallpapers/zanka.jpg fill
 # resumed. It will also lock your screen before your computer goes to sleep.
 
 ### Input configuration
+#
+# Smaller mouse cursor (default was 24)
+seat * {
+    xcursor_theme "AgCursor-white-112" 16
+}
 #
 # Example configuration:
 #
@@ -73,6 +88,9 @@ output * bg /home/sagiri/wallpapers/zanka.jpg fill
     # Start your launcher
     bindsym $mod+space exec $menu
 
+    # Clipboard history picker (fuzzel) — restores the picked entry to the clipboard
+    bindsym $mod+Shift+v exec cliphist list | fuzzel --dmenu --prompt 'clip: ' | cliphist decode | wl-copy
+
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
     # Despite the name, also works for non-floating windows.
@@ -82,6 +100,9 @@ output * bg /home/sagiri/wallpapers/zanka.jpg fill
 
     # Reload the configuration file
     bindsym $mod+Shift+c reload
+
+    # Cursor settings menu (size / colour / scale)
+    bindsym $mod+c exec ~/.local/bin/cursor-settings.sh
 
     # Exit sway (logs you out of your Wayland session)
     bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
@@ -201,13 +222,18 @@ bindsym $mod+r mode "resize"
 # Utilities:
 #
     # Special keys to adjust volume via PulseAudio
-    bindsym --locked XF86AudioMute exec pactl set-sink-mute \@DEFAULT_SINK@ toggle
-    bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume \@DEFAULT_SINK@ -5%
-    bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume \@DEFAULT_SINK@ +5%
-    bindsym --locked XF86AudioMicMute exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
+    bindsym --locked XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
+    bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
+    bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
+    bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
     # Special keys to adjust brightness via brightnessctl
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+    # Alternative keybindings
+    bindsym Control+b exec brightnessctl set 5%-
+    bindsym Control+Shift+b exec brightnessctl set 5%+
+    bindsym Control+v exec pactl set-sink-volume @DEFAULT_SINK@ -5%
+    bindsym Control+Shift+v exec pactl set-sink-volume @DEFAULT_SINK@ +5%
     # Special key to take a screenshot with grim
     bindsym Print exec grim
 
@@ -216,13 +242,8 @@ bindsym $mod+r mode "resize"
 # We use pkill || true so it doesn't error out on the first boot
 # Kills any ghost bars and starts a fresh one in the background
 # Correct way to launch Waybar in Sway
-exec_always "pkill -x waybar || true; sleep 5; waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css"
-# Permissions & Pathing
-# Start the FAST reactive lighting
-exec /home/sagiri/fast_rgb.sh
+exec_always "pkill -x waybar || true; sleep 0.5; waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css"
 
-# Toggle with Ctrl+Alt+L
-bindsym Control+Alt+l exec /home/sagiri/toggle_rgb.sh
 include /etc/sway/config.d/*
 default_border pixel 2
 

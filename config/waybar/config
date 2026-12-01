@@ -35,7 +35,7 @@
     },
 
     "clock": {
-        "format": "  {:%H:%M  -  %a, %d}",
+        "format": "  {:%I:%M  %a %d}",
         "interval": 1,
         "tooltip-format": "{:%A, %d %B %Y}"
     },
@@ -50,6 +50,7 @@
         "exec": "/home/sagiri/.config/waybar/zram.sh",
         "return-type": "json",
         "interval": 10,
+        "on-click": "/home/sagiri/.config/waybar/zram.sh toggle",
         "format": "{}"
     },
 
@@ -117,14 +118,16 @@
             "",
             "",
             ""
-        ]
+        ],
+        "tooltip-format": "{time}"
     },
 
     "network": {
-        "format-wifi": " {essid}",
-        "format-ethernet": "󰈀 Wired",
-        "format-disconnected": "󰖪 Offline",
-        "tooltip-format": "{ifname} via {gwaddr}",
+        "format-wifi": "󰤨",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰖪",
+        "tooltip-format": "{essid} ({signalStrength}%) · {ifname} via {gwaddr}",
+        "on-click": "kitty -e nmtui",
         "scroll-step": 5
     },
 
@@ -134,8 +137,14 @@
     },
 
     "custom/power": {
-        "format": "",
+        "format": "⏻",
         "tooltip": false,
-        "on-click": "swaynag -t warning -m 'Power Menu' -b 'Logout' 'swaymsg exit' -b 'Reboot' 'systemctl reboot' -b 'Poweroff' 'systemctl poweroff'"
+        "menu": "on-click",
+        "menu-file": "~/.config/waybar/session-menu.xml",
+        "menu-actions": {
+            "logout": "swaymsg exit",
+            "reboot": "systemctl reboot",
+            "shutdown": "systemctl poweroff"
+        }
     }
 }

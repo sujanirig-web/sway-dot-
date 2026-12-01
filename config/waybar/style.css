@@ -59,10 +59,15 @@ window#waybar {
     border-radius: 14px;
 }
 
+#workspaces {
+    background: rgba(25, 24, 32, 0.6);
+}
+
 #workspaces button {
     background: transparent;
 
-    color: @muted;
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8);
 
     padding: 2px 9px;
     margin: 0 2px;
@@ -81,12 +86,14 @@ window#waybar {
 
 #workspaces button.focused {
     color: #111018;
+    text-shadow: none;
     background: @purple;
     border-radius: 10px;
 }
 
 #workspaces button.empty {
-    color: #45414d;
+    color: rgba(255, 255, 255, 0.7);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8);
 }
 
 #workspaces button.urgent {
@@ -99,7 +106,20 @@ window#waybar {
    LEFT SIDE MODULES
    ========================================================= */
 
-#custom-zram,
+#custom-zram {
+
+    background: @base;
+
+    margin: 3px 2px 5px 2px;
+    padding: 4px 8px;
+
+    border-radius: 11px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
 #pulseaudio,
 #backlight {
 
@@ -121,7 +141,23 @@ window#waybar {
    ========================================================= */
 
 #custom-zram {
-    color: #ffffff;
+    color: @purple;
+
+    /* Keep the pill from resizing as the label changes between
+       "128M" / "Idle" / "Off", so the bar does not jitter. */
+    min-width: 76px;
+}
+
+#custom-zram.off {
+    color: @muted;
+}
+
+/* Hover feedback. Listed with .off so the dimmed state still lights up and
+   reads as clickable — this must come after the .off rule to win on order.
+   The shared hover group further down supplies the background. */
+#custom-zram:hover,
+#custom-zram.off:hover {
+    color: @purple;
 }
 
 
@@ -139,6 +175,15 @@ window#waybar {
 
 
 /* =========================================================
+   BRIGHTNESS
+   ========================================================= */
+
+#backlight {
+    color: #ffffff;
+}
+
+
+/* =========================================================
    CAVA
    ========================================================= */
 
@@ -149,7 +194,7 @@ window#waybar {
     color: @purple;
 
     margin: 3px 2px 5px 2px;
-    padding: 3px 12px;
+    padding: 3px 8px;
 
     border-radius: 11px;
 
@@ -159,11 +204,13 @@ window#waybar {
 
     letter-spacing: 1px;
 
-    min-width: 180px;
+    min-width: 130px;
+    min-height: 24px;
 
     transition:
         background-color 0.2s ease,
-        color 0.2s ease;
+        color 0.2s ease,
+        opacity 0.25s ease;
 }
 
 #custom-cava:hover {
@@ -173,24 +220,10 @@ window#waybar {
 
 #custom-cava.cava-active {
     opacity: 1;
-    min-width: 180px;
 }
 
 #custom-cava.cava-hidden {
-    opacity: 0;
-    min-width: 0;
-    padding: 0;
-    margin-left: 0;
-    margin-right: 0;
-}
-
-
-/* =========================================================
-   BRIGHTNESS
-   ========================================================= */
-
-#backlight {
-    color: #ffffff;
+    opacity: 0.15;
 }
 
 
@@ -205,7 +238,7 @@ window#waybar {
     color: #ffffff;
 
     margin: 3px 4px 5px 4px;
-    padding: 4px 18px;
+    padding: 4px 10px;
 
     border-radius: 13px;
 
@@ -227,7 +260,7 @@ window#waybar {
     background: @base;
 
     margin: 3px 2px 5px 2px;
-    padding: 4px 11px;
+    padding: 4px 7px;
 
     border-radius: 11px;
 
@@ -402,4 +435,38 @@ tooltip label {
     to {
         color: #ffffff;
     }
+}
+
+/* =========================================================
+   POWER MODE DROPDOWN (right-click battery)
+   ========================================================= */
+
+menu {
+    background: rgba(16, 15, 22, 0.98);
+    border-radius: 14px;
+    border: 1px solid rgba(203, 166, 247, 0.25);
+    padding: 6px;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    box-shadow: none;
+}
+
+menuitem {
+    color: @muted;
+    border-radius: 9px;
+    padding: 8px 26px 8px 12px;
+    margin: 2px 3px;
+    font-weight: bold;
+}
+
+menuitem:hover {
+    background: rgba(203, 166, 247, 0.14);
+    color: @purple;
+}
+
+menuitem separator {
+    background: rgba(203, 166, 247, 0.18);
+    min-height: 1px;
+    margin: 4px 10px;
+    padding: 0;
 }
