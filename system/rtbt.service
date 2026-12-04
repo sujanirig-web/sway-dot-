@@ -1,0 +1,15 @@
+[Unit]
+Description=Ralink RT3290 Bluetooth HCI daemon (rtbt)
+After=systemd-modules-load.service
+Before=bluetooth.service
+
+[Service]
+Type=simple
+ExecStartPre=/sbin/modprobe --ignore-install rtbth
+ExecStartPre=-/usr/bin/mknod -m 0600 /dev/rtbth c 192 0
+ExecStart=/usr/bin/rtbt
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

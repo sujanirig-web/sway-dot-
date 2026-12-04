@@ -255,7 +255,8 @@ window#waybar {
 #memory,
 #temperature,
 #battery,
-#network {
+#network,
+#bluetooth {
 
     background: @base;
 
@@ -349,6 +350,30 @@ window#waybar {
 
 
 /* =========================================================
+   BLUETOOTH
+   ========================================================= */
+
+#bluetooth {
+    color: #ffffff;
+}
+
+#bluetooth.connected {
+    color: @purple;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+    color: @muted;
+}
+
+#bluetooth:hover,
+#bluetooth.disabled:hover,
+#bluetooth.off:hover {
+    color: @purple;
+}
+
+
+/* =========================================================
    TRAY
    ========================================================= */
 
@@ -403,6 +428,7 @@ window#waybar {
 #temperature:hover,
 #battery:hover,
 #network:hover,
+#bluetooth:hover,
 #tray:hover {
 
     background: @surface-hover;
