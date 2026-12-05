@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# rtbt-recover — recover the RT3290 Bluetooth controller after a failed
+# cold-boot HCI init.
+#
+# The out-of-tree rtbth/rtbt stack occasionally loses the race between the
+# HCI open and the controller firmware on a cold power-on, leaving:
+#   Bluetooth: hci0: command 0x0c52 tx timeout
+#   Bluetooth: hci0: Opcode 0x0c52 failed: -110
+# The adapter then stays unpowered until rtbt.service + bluetooth.service are
+# restarted. This script checks once at boot and does that restart itself.
+set -u
+
+BT="${BLUETOOTHCTL:-bluetoothctl}"
+CTL="${SYSTEMCTL:-systemctl}"
+RFKILL="${RFKILL:-rfkill}"
+ATTEMPTS="${ATTEMPTS:-3}"
+START_DELAY="${START_DELAY:-2}"
+RETRY_DELAY="${RETRY_DELAY:-3}"
+
+log() {
+    if command -v logger >/dev/null 2>&1; then
+        logger -t rtbt-recover -- "$*" 2>/dev/null || true
+    fi
+}
+
+# Prints "ok", "off" or "missing"; never fails.
+adapter_state() {
+    local out
+    if ! out=$(timeout 10 "$BT" show 2>/dev/null); then
+        echo "missing"
+        return 0
+    fi
+    if ! grep -q '^Controller ' <<<"$out"; then
+        echo "missing"
+        return 0
+    fi
+    if grep -q 'Powered: yes' <<<"$out"; then
+        echo "ok"
+        return 0
+    fi
+    echo "off"
+}
+
+rfkill_blocked() {
+    "$RFKILL" list bluetooth 2>/dev/null | grep -qE '(Soft|Hard) blocked: yes'
+}
+
+power_on() {
+    timeout 15 "$BT" power on >/dev/null 2>&1
+}
+
+sleep "$START_DELAY"
+
+attempt=1
+while [ "$attempt" -le "$ATTEMPTS" ]; do
+    state=$(adapter_state)
+
+    if [ "$state" = "ok" ]; then
+        log "adapter healthy (attempt $attempt)"
+        exit 0
+    fi
+
+    if rfkill_blocked; then
+        log "rfkill blocks Bluetooth; leaving it alone"
+        exit 0
+    fi
+
+    # A powered-off adapter is a cheap first fix before restarting daemons.
+    if [ "$state" = "off" ] && power_on; then
+        if [ "$(adapter_state)" = "ok" ]; then
+            log "adapter powered on (attempt $attempt)"
+            exit 0
+        fi
+    fi
+
+    log "adapter $state (attempt $attempt); restarting rtbt.service + bluetooth.service"
+    "$CTL" restart rtbt.service bluetooth.service >/dev/null 2>&1 || true
+    sleep "$RETRY_DELAY"
+    attempt=$((attempt + 1))
+done
+
+if [ "$(adapter_state)" = "ok" ]; then
+    log "adapter healthy after service restart"
+    exit 0
+fi
+
+log "adapter still not ready after $ATTEMPTS attempts"
+exit 1

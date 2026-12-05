@@ -1,0 +1,14 @@
+[Unit]
+Description=Recover RT3290 Bluetooth after a failed cold-boot HCI init
+Documentation=file:///usr/local/bin/rtbt-recover
+After=bluetooth.service
+Wants=bluetooth.service
+ConditionPathExists=/sys/class/bluetooth
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/rtbt-recover
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target
