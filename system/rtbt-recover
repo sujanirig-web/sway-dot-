@@ -14,7 +14,10 @@ BT="${BLUETOOTHCTL:-bluetoothctl}"
 CTL="${SYSTEMCTL:-systemctl}"
 RFKILL="${RFKILL:-rfkill}"
 ATTEMPTS="${ATTEMPTS:-3}"
-START_DELAY="${START_DELAY:-2}"
+# The failed cold boot logged its HCI timeout ~3s after bluetoothd started and
+# BlueZ reports Powered: yes while that open is still in progress, so checking
+# too early would wrongly declare the adapter healthy. Wait until init settles.
+START_DELAY="${START_DELAY:-10}"
 RETRY_DELAY="${RETRY_DELAY:-3}"
 
 log() {

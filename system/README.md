@@ -15,11 +15,11 @@ sees an `hci0` controller. `rtbt.service` wires that up at boot.
 
 ```bash
 sudo install -Dm644 system/rtbt.service /etc/systemd/system/rtbt.service
-sudo install -Dm755 system/rtbt-recover /usr/local/bin/rtbt-recover
-sudo install -Dm644 system/rtbt-recover.service /etc/systemd/system/rtbt-recover.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now rtbt.service bluetooth.service
-sudo systemctl enable rtbt-recover.service
+
+# Boot-time recovery watchdog (re-executes itself with sudo):
+system/install-recover.sh
 ```
 
 Verify:
@@ -41,10 +41,11 @@ Bluetooth: hci0: command 0x0c52 tx timeout
 Bluetooth: hci0: Opcode 0x0c52 failed: -110
 ```
 
-`rtbt-recover.service` runs once at boot, checks for a powered controller,
-and if it is missing/off tries `bluetoothctl power on`, then restarts
-`rtbt.service` and `bluetooth.service` (up to 3 attempts). It skips the
-recovery when rfkill is blocking Bluetooth.
+`rtbt-recover.service` runs once at boot (after a ~10s settle, because the
+HCI timeout lands a few seconds after bluetoothd starts), checks for a
+powered controller, and if it is missing/off tries `bluetoothctl power on`,
+then restarts `rtbt.service` and `bluetooth.service` (up to 3 attempts). It
+skips the recovery when rfkill is blocking Bluetooth.
 
 The unit tests use fake `bluetoothctl`/`systemctl` binaries:
 
